@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warden — AI Phishing Detection Engine</title>
+<meta name="description" content="Warden inspects URLs and messages against a weighted bank of phishing signals and returns a scored, explainable verdict in real time — entirely in the browser.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<canvas id="matrixCanvas"></canvas>
+<div class="bg-wash"></div>
+<div class="grid-tex"></div>
+<div class="scanline"></div>
+
+<header>
+  <nav>
+    <div class="brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L3 6v6c0 5.2 3.8 9.4 9 10 5.2-.6 9-4.8 9-10V6l-9-4z" fill="#080C16"/><path d="M9 12l2 2 4-4" stroke="#080C16" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      WARDEN
+    </div>
+    <div class="navlinks">
+      <a href="#scan">Scanner</a>
+      <a href="#engine">Detection Engine</a>
+      <a href="#how">How It Works</a>
+      <a href="#stack">Tech Stack</a>
+    </div>
+    <div class="nav-right">
+      <a href="https://github.com/your-username/warden-phishing-detector" class="nav-github" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05a9.3 9.3 0 015 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.93-2.35 4.79-4.58 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.26 10.26 0 0022 12.25C22 6.58 17.52 2 12 2z"/></svg>
+        GitHub
+      </a>
+      <a href="#scan" class="nav-cta">Run a scan →</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="scan">
+    <div class="wrap">
+      <span class="eyebrow"><span class="pulse-dot"></span> LIVE HEURISTIC ENGINE · CLIENT-SIDE ANALYSIS</span>
+      <h1>Catch the phish<br>before the <span class="accent">click lands.</span></h1>
+      <p class="hero-sub">Warden inspects URLs and message text against a weighted bank of phishing signals — spoofed domains, urgency framing, credential harvesting patterns — and returns a scored, explainable verdict in real time.</p>
+      <div class="hero-meta">
+        <div class="meta-item"><b>24</b> active signals</div>
+        <div class="meta-item"><b>0ms</b> network round-trip — runs in-browser</div>
+        <div class="meta-item"><b>4</b> risk tiers</div>
+      </div>
+
+      <!-- Simulated live detection feed -->
+      <div class="feed-shell fade-up">
+        <div class="feed-bar">
+          <div class="feed-dots"><span></span><span></span><span></span></div>
+          <div class="feed-title">warden://live-feed <span class="live-chip">● SIMULATED</span></div>
+          <div style="width:52px"></div>
+        </div>
+        <div class="feed-body" id="feedBody"></div>
+        <div class="feed-fade"></div>
+      </div>
+
+      <!-- Interactive scanner -->
+      <div class="scanner fade-up">
+        <div class="scanner-bar">
+          <div class="scanner-dots"><span></span><span></span><span></span></div>
+          <div class="scanner-title">warden://analysis-console</div>
+          <div style="width:52px"></div>
+        </div>
+        <div class="scanner-body">
+          <div class="scan-input-side">
+            <div class="mode-toggle">
+              <button id="modeUrlBtn" class="active">URL</button>
+              <button id="modeEmailBtn">Message / Email</button>
+            </div>
+            <textarea id="scanInput" placeholder="Paste a URL, e.g. http://paypal-secure-login.verify-account.top/signin"></textarea>
+            <div class="scan-controls">
+              <button class="scan-btn" id="scanBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                Analyze
+              </button>
+              <button class="sample-link" id="sampleBtn">Load a suspicious sample</button>
+            </div>
+          </div>
+          <div class="scan-result-side">
+            <div class="gauge-row">
+              <div class="gauge-wrap">
+                <svg width="112" height="112" viewBox="0 0 112 112">
+                  <circle cx="56" cy="56" r="48" stroke="#1D2A4A" stroke-width="9" fill="none"/>
+                  <circle id="gaugeArc" cx="56" cy="56" r="48" stroke="#4FE3D0" stroke-width="9" fill="none"
+                    stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"
+                    style="transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1), stroke .4s;"/>
+                </svg>
+                <div class="gauge-label">
+                  <span class="gauge-score" id="gaugeScore">—</span>
+                  <span class="gauge-unit">RISK / 100</span>
+                </div>
+              </div>
+              <div class="verdict-block">
+                <span class="verdict-tag" id="verdictTag" style="background:rgba(140,151,184,0.12); color:var(--text-faint);">STANDBY</span>
+                <div class="verdict-title" id="verdictTitle">Awaiting input</div>
+                <div class="verdict-desc" id="verdictDesc">Paste a URL or message on the left and run analysis to see a live signal breakdown.</div>
+              </div>
+            </div>
+            <div class="signals-list" id="signalsList">
+              <div class="empty-state">— no signals evaluated yet —</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="engine">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Detection Engine</span>
+        <h2>Six signal families, one weighted verdict</h2>
+        <p class="section-sub">No single indicator proves phishing on its own. Warden combines independent categories of evidence and lets their weights add up — the same layered approach used in production email-security gateways.</p>
+      </div>
+      <div class="engine-grid" id="engineGrid"></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">How It Works</span>
+        <h2>From paste to verdict in three passes</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="step-num">01 / INGEST</span>
+          <h3>Parse the input</h3>
+          <p>The engine tokenizes the URL or message — extracting the host, path, query string, embedded links, and sender framing — before any scoring begins.</p>
+          <div class="step-line"></div>
+        </div>
+        <div class="step">
+          <span class="step-num">02 / EVALUATE</span>
+          <h3>Run the signal bank</h3>
+          <p>Each of the 24 heuristics runs independently against the parsed input, contributing a weighted score only when its specific pattern is triggered.</p>
+          <div class="step-line"></div>
+        </div>
+        <div class="step">
+          <span class="step-num">03 / SCORE</span>
+          <h3>Return an explainable verdict</h3>
+          <p>Triggered signals sum into a 0–100 risk score mapped to four tiers, with every contributing factor listed — never a black-box number alone.</p>
+          <div class="step-line"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Under the Hood</span>
+        <h2>Zero dependencies, zero build step</h2>
+        <p class="section-sub">Warden is vanilla HTML, CSS, and JavaScript. Clone it, open <code>index.html</code>, and it runs — no npm install, no bundler, no server required.</p>
+      </div>
+      <div class="stack-strip">
+        <div class="stack-chip"><span class="dot" style="background:var(--cyan)"></span> HTML5</div>
+        <div class="stack-chip"><span class="dot" style="background:var(--violet)"></span> CSS3 (Custom Properties)</div>
+        <div class="stack-chip"><span class="dot" style="background:var(--amber)"></span> Vanilla JavaScript (ES6+)</div>
+        <div class="stack-chip"><span class="dot" style="background:var(--orange)"></span> Canvas API</div>
+        <div class="stack-chip"><span class="dot" style="background:var(--cyan)"></span> No frameworks</div>
+        <div class="stack-chip"><span class="dot" style="background:var(--violet)"></span> No backend</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="trust-strip">
+        <div class="trust-item"><div class="trust-num">24</div><div class="trust-label">Independent detection heuristics</div></div>
+        <div class="trust-item"><div class="trust-num">4</div><div class="trust-label">Risk tiers: Low · Medium · High · Critical</div></div>
+        <div class="trust-item"><div class="trust-num">100%</div><div class="trust-label">Runs client-side — nothing you scan leaves the browser</div></div>
+        <div class="trust-item"><div class="trust-num">2</div><div class="trust-label">Analysis modes — URL and message text</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="cta-band">
+        <h2>Fork it, extend it, ship it.</h2>
+        <p>Warden is built to be a clean starting point for a real phishing-detection project — swap the heuristic engine for a trained classifier, wire in a threat-intel API, or use it as-is for security awareness training.</p>
+        <div class="cta-buttons">
+          <a href="https://github.com/your-username/warden-phishing-detector" class="btn-primary" target="_blank" rel="noopener">View on GitHub</a>
+          <a href="#scan" class="btn-secondary">Try the scanner</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-row">
+    <div class="footer-brand">
+      <span class="brand-mark" style="width:20px;height:20px;">
+        <svg viewBox="0 0 24 24" fill="none" width="11" height="11"><path d="M12 2L3 6v6c0 5.2 3.8 9.4 9 10 5.2-.6 9-4.8 9-10V6l-9-4z" fill="#080C16"/></svg>
+      </span>
+      WARDEN
+    </div>
+    <p class="footer-note">Educational / portfolio cybersecurity project. Heuristic scoring is illustrative and not a substitute for a production email-security or threat-intel pipeline. MIT Licensed.</p>
+  </div>
+</footer>
+
+<script src="js/engine.js"></script>
+<script src="js/matrix-bg.js"></script>
+<script src="js/terminal-feed.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
